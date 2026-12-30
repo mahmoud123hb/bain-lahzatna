@@ -88,9 +88,9 @@
     if (animate === false) {
       next.classList.add("is-active");
     } else {
-      window.requestAnimationFrame(function () {
-        window.requestAnimationFrame(function () { next.classList.add("is-active"); });
-      });
+      /* إجبار المتصفح يحسب التنسيق الأول عشان الانتقال يشتغل من غير تأخير */
+      void next.offsetWidth;
+      next.classList.add("is-active");
     }
     current = i;
     try { window.localStorage.setItem(STORE_KEY, String(i)); } catch (e) {}
@@ -225,8 +225,16 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { root: $("#screen-gallery"), rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    }, { root: null, rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
     shots.forEach(function (s) { observer.observe(s); });
+    /* شبكة أمان: لو المتصفح ما شغّلش المراقب، نظهّر اللي في الشاشة */
+    window.setTimeout(function () {
+      shots.forEach(function (s) {
+        if (s.classList.contains("in")) return;
+        var r = s.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) s.classList.add("in");
+      });
+    }, 1400);
   }
 
   /* ---------------- اللايت بوكس ---------------- */
